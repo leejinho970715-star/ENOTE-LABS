@@ -21,7 +21,7 @@ if (!process.env.STUDIO_SKIP_NEXT) {
       env: {
         ...process.env,
         NEXT_TELEMETRY_DISABLED: "1",
-        NEXT_PUBLIC_AGENCY_URL: "https://agencyflow-studio-dun.vercel.app",
+        NEXT_PUBLIC_AGENCY_URL: "https://enote-labs.vercel.app",
       },
     },
   );
@@ -74,7 +74,7 @@ await copyFile(
   new URL("agencyflow/public/PretendardVariable.woff2", root),
   new URL("PretendardVariable.woff2", dist),
 );
-for (const file of ["sample-design.svg", "favicon.svg"])
+for (const file of ["sample-design.svg", "favicon.svg", "og-agencyflow.png"])
   await copyFile(new URL("agencyflow/public/" + file, root), new URL(file, dist));
 await writeFile(
   new URL("robots.txt", dist),

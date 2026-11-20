@@ -43,6 +43,25 @@ assert(
       x["@type"] === "Organization" && x.email === "leejinho970715@gmail.com",
   ),
 );
+const faqPage = graph["@graph"].find(item => item["@type"] === "FAQPage");
+const visibleContent = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+assert(faqPage?.mainEntity.length >= 6);
+for (const question of faqPage.mainEntity) {
+  assert(visibleContent.includes(question.name));
+  assert(question.acceptedAnswer.text.length > 20);
+  assert(!/<[^>]+>/.test(question.acceptedAnswer.text));
+}
+for (const [kind, path] of [
+  ["flownote", "flownote"],
+  ["projectflow", "projectflow"],
+  ["follonote", "follonote"],
+  ["crewmemo", "crewmemo"],
+]) {
+  const workspace = await read("dist/" + path + "/workspace/index.html");
+  assert(workspace.includes("noindex"));
+  assert(workspace.includes('rel="canonical" href="https://enote-labs.vercel.app/' + kind + '/workspace/"'));
+}
+assert((await read("dist/projectflow/workspace/index.html")).includes('property="og:url" content="https://enote-labs.vercel.app/projectflow/workspace/"'));
 const sitemap = await read("dist/sitemap.xml");
 assert.deepEqual(
   [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((x) => x[1]),

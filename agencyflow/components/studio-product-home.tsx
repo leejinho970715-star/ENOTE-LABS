@@ -23,6 +23,8 @@ export function productMetadata(kind: ProductKind, workspace = false) {
       apple: "/product-assets/" + kind + "-180.png?v=20261102",
     },
     openGraph: {
+      type: "website",
+      locale: "ko_KR",
       title: p.name + " — " + p.title,
       description: p.description,
       url: studioOrigin + path,
@@ -39,6 +41,7 @@ export function productMetadata(kind: ProductKind, workspace = false) {
     twitter: {
       card: "summary_large_image" as const,
       title: p.name + " — " + p.title,
+      description: p.description,
       images: ["/product-assets/" + kind + "-og.png"],
     },
   };

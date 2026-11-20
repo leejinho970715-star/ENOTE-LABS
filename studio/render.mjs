@@ -175,8 +175,10 @@ const schema = {
   "@graph": [
     {
       "@type": "WebSite",
+      "@id": origin + "/#website",
       name: "ENOTE-LABS",
       url: origin + "/",
+      inLanguage: "ko-KR",
       publisher: { "@id": origin + "/#organization" },
     },
     {
@@ -186,6 +188,7 @@ const schema = {
       alternateName: "이노트랩스",
       url: origin,
       logo: origin + "/assets/enote-labs-logo-20261031.png",
+      sameAs: ["https://blog.naver.com/eungyulee_97"],
       email: "leejinho970715@gmail.com",
       contactPoint: {
         "@type": "ContactPoint",
@@ -203,7 +206,33 @@ const schema = {
         "업무 진단, 작은 범위 견적, 구축·교육·인수 확인, 유지관리 및 확장",
     },
     ...digitalServices.map(service=>({"@type":"Service",name:service.name,url:origin+"/#digital",description:service.desc,provider:{"@id":origin+"/#organization"},offers:{"@type":"Offer",priceCurrency:"KRW",price:service.amount,description:service.items.join(" · ")+" · 부가세 별도 · 추가 범위 별도 견적"}})),
-    ...products.map(p=>({"@type":"SoftwareApplication","@id":origin+"/#app-"+p.id,name:p.name,url:origin+"/#"+p.id,applicationCategory:"BusinessApplication",operatingSystem:"Web browser",description:p.desc+" 무료 데모이며 실제 업무 제작은 별도 상담합니다.",keywords:p.keywords.join(", "),featureList:p.items,isAccessibleForFree:true})),
+    {
+      "@type": "FAQPage",
+      "@id": origin + "/#faq",
+      url: origin + "/",
+      inLanguage: "ko-KR",
+      isPartOf: { "@id": origin + "/#website" },
+      mainEntity: faq.map(([question, answer]) => ({
+        "@type": "Question",
+        name: question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: answer.replace(/<br\s*\/?\s*>/gi, " ").replace(/<[^>]+>/g, ""),
+        },
+      })),
+    },
+    ...products.map(p=>({"@type":"SoftwareApplication","@id":origin+"/#app-"+p.id,name:p.name,url:origin+"/#"+p.id,applicationCategory:"BusinessApplication",operatingSystem:"Web browser",description:p.desc+" 무료 데모이며 실제 업무 제작은 별도 상담합니다.",keywords:p.keywords.join(", "),featureList:p.items,isAccessibleForFree:true,publisher:{"@id":origin+"/#organization"},inLanguage:"ko-KR",image:origin+"/assets/"+p.screen})),
+    {
+      "@type": "WebApplication",
+      "@id": origin + "/#app-stylelens",
+      name: "StyleLens",
+      url: "https://style-lens-nine.vercel.app/",
+      applicationCategory: "DesignApplication",
+      operatingSystem: "Web browser",
+      description: "공개 웹사이트의 색상·글꼴을 정리하고 디자인 가이드 초안과 웹 작업 에셋을 만드는 도구입니다.",
+      publisher: { "@id": origin + "/#organization" },
+      subjectOf: { "@id": origin + "/#stylelens" },
+    },
     {
       "@type": "ItemList",
       name: "ENOTE-LABS 제품",
@@ -211,7 +240,8 @@ const schema = {
         "@type": "ListItem",
         position: i + 1,
         name: p.name,
-        url: new URL(p.url, origin).href,
+        item: { "@id": origin + "/#app-" + p.id },
+        url: origin + "/#" + p.id,
       })),
     },
   ],
