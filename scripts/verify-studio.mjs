@@ -24,6 +24,9 @@ for (const kind of ["flownote", "agencyflow", "follonote", "crewmemo"]) {
 for (const name of ["Flownote", "ProjectFlow", "Follonote", "Crewmemo"])
   assert(html.includes(name));
 const siteOrigin = "https://enote-labs.vercel.app/";
+const head = html.slice(html.indexOf('<head>'),html.indexOf('</head>'));
+assert.equal((head.match(/name="google-site-verification"/g) || []).length, 1);
+assert(head.includes('name="google-site-verification" content="4gqcY8VKXoFV2Ivc0zIj8YERD2zuq1ypm4NwhUWCjb8"'));
 assert.equal(html.match(/<link rel="canonical" href="([^"]+)"/)[1], siteOrigin);
 assert.equal(html.match(/property="og:url" content="([^"]+)"/)[1], siteOrigin);
 const ogDescription = html.match(
