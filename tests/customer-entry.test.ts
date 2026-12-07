@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {scryptSync,createPrivateKey,createPublicKey} from 'node:crypto';
+import {Script} from 'node:vm';
 import {issueEntry,verifyEntry} from '../server/customer-pass.js';
 import {handleCustomerEntry,protectedProduct,safeDestination,entryCookie} from '../shared/customer-entry.js';
 const password='unit-test-password-only',salt=Buffer.alloc(32,7),seed=scryptSync(password,salt,32,{N:16384,r:8,p:1,maxmem:64*1024*1024});
@@ -25,6 +26,15 @@ test('valid entry sets private host-only cookie and permits the requested produc
  const r=await handleCustomerEntry(post({password,next:'/follonote/workspace/?mode=cloud'}),{credentials});assert.equal(r.status,303);assert.equal(r.headers.get('location'),'/follonote/workspace/?mode=cloud');
  const cookie=r.headers.get('set-cookie');for(const attr of ['HttpOnly','Secure','SameSite=Lax','Path=/'])assert(cookie.includes(attr));assert(!cookie.includes(password));assert(!cookie.includes('Domain='));
  assert.equal(await handleCustomerEntry(new Request(origin+'/crewmemo/workspace/',{headers:{Cookie:cookie.split(';')[0]}}),{credentials}),null);
+});
+test('browser fetch submission receives JSON and the page script uses a matching CSP nonce',async()=>{
+ const accepted=await handleCustomerEntry(post({password,next:'/projectflow/workspace/'},{Accept:'application/json'}),{credentials});
+ assert.equal(accepted.status,200);assert.deepEqual(await accepted.json(),{next:'/projectflow/workspace/'});assert(accepted.headers.get('set-cookie')?.includes('HttpOnly'));
+ const denied=await handleCustomerEntry(post({password:'wrong'},{Accept:'application/json'}),{credentials});assert.equal(denied.status,401);assert((await denied.json()).error);
+ const response=await handleCustomerEntry(new Request(origin+'/customer-access/'));
+ const html=await response.text(),script=html.match(/<script nonce="([^"]+)">([\s\S]*?)<\/script>/);assert(script);
+ assert(response.headers.get('content-security-policy')?.includes("'nonce-"+script[1]+"'"));new Script(script[2]);
+ assert(html.includes('입장 확인 중…'));
 });
 test('wrong password and forged cookies never open a product',async()=>{
  const r=await handleCustomerEntry(post({password:'incorrect',next:'/flownote/workspace/'}),{credentials});assert.equal(r.status,401);assert.equal(r.headers.get('set-cookie'),null);assert((await r.text()).includes('이용이 협의된 고객'));
