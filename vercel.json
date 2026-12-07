@@ -41,5 +41,11 @@
       "destination": "/workspace/",
       "permanent": false
     }
-  ]
+  ],
+  "proxy": {
+    "entrypoint": "customer-proxy.js",
+    "matcher": [
+      "/:path*"
+    ]
+  }
 }
