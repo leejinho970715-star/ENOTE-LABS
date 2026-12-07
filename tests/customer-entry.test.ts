@@ -37,13 +37,28 @@ test('browser fetch submission receives JSON and the page script uses a matching
  assert(html.includes('입장 확인 중…'));
 });
 test('wrong password and forged cookies never open a product',async()=>{
- const r=await handleCustomerEntry(post({password:'incorrect',next:'/flownote/workspace/'}),{credentials});assert.equal(r.status,401);assert.equal(r.headers.get('set-cookie'),null);assert((await r.text()).includes('이용이 협의된 고객'));
+ const r=await handleCustomerEntry(post({password:'incorrect',next:'/flownote/workspace/'}),{credentials});assert.equal(r.status,401);assert(!(r.headers.get('set-cookie')||'').includes(entryCookie+'='));assert((await r.text()).includes('이용이 협의된 고객'));
  const denied=await handleCustomerEntry(new Request(origin+'/projectflow/workspace/',{headers:{Cookie:entryCookie+'=forged'}}),{credentials});assert.equal(denied.status,303);
 });
 test('CSRF, open redirects and oversized input are rejected',async()=>{
  assert.equal((await handleCustomerEntry(post({password},{Origin:'https://attacker.example'}),{credentials})).status,403);
  for(const next of ['https://attacker.example/','//attacker.example/','/\\attacker.example/','/customer-access/'])assert.equal(safeDestination(next,origin),'/flownote/workspace/');
  assert.equal((await handleCustomerEntry(post({password:'x'.repeat(3000)}),{credentials})).status,400);
+});
+test('a browser with an opaque or omitted Origin must prove possession of the form CSRF cookie',async()=>{
+ const page=await handleCustomerEntry(new Request(origin+'/customer-access/'));
+ const html=await page.text(),csrf=html.match(/name="csrf" value="([^"]+)"/)?.[1];assert(csrf);
+ const cookie=page.headers.get('set-cookie')?.split(';')[0];assert(cookie);
+ for(const requestOrigin of ['null','']){
+  const headers={'Content-Type':'application/x-www-form-urlencoded',Cookie:cookie,Accept:'application/json',...(requestOrigin?{Origin:requestOrigin}:{})};
+  const request=new Request(origin+'/customer-access/',{method:'POST',headers,body:new URLSearchParams({password,csrf})});
+  assert.equal((await handleCustomerEntry(request,{credentials})).status,200);
+ }
+ for(const bad of [undefined,'mismatch']){
+  const request=new Request(origin+'/customer-access/',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded',Origin:'null',Cookie:cookie},body:new URLSearchParams({password,...(bad?{csrf:bad}:{})})});
+  assert.equal((await handleCustomerEntry(request,{credentials})).status,403);
+ }
+ assert.equal((await handleCustomerEntry(post({password,csrf},{Origin:'https://attacker.example',Cookie:cookie}),{credentials})).status,403);
 });
 test('repeated wrong attempts receive a bounded rate-limit response',async()=>{
  let response;for(let i=0;i<6;i++)response=await handleCustomerEntry(post({password:'incorrect'},{'x-vercel-forwarded-for':'unit-test-rate-limit'}),{credentials});assert.equal(response.status,429);
