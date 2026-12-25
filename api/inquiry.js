@@ -3,7 +3,7 @@ const SITE = 'ENOTE-LABS';
 async function runSql(query, params) {
   const dbUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
   if (!dbUrl) throw new Error('DATABASE_URL is not set');
-  const host = new URL(dbUrl).hostname;
+  const host = new URL(dbUrl).hostname.replace('-pooler', '');
   const response = await fetch('https://' + host + '/sql', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Neon-Connection-String': dbUrl },
