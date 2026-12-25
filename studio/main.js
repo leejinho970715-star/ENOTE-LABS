@@ -193,6 +193,7 @@ document.querySelector("#inquiry").addEventListener("submit", async (e) => {
   const f = new FormData(e.currentTarget),
     draft = `안녕하세요, ENOTE-LABS 상담을 요청합니다.\n\n관심 제품/업무: ${f.get("product")}\n현재 불편한 일: ${f.get("problem")}\n\n업무 진단과 작은 파일럿 범위를 상담하고 싶습니다.`;
   try {
+    await fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(f)) });
     await navigator.clipboard.writeText(draft);
     document.querySelector("#form-status").textContent =
       "복사했습니다. 이메일 leejinho970715@gmail.com 또는 텔레그램 @evanlee97에 직접 붙여 넣어 보내주세요. 아직 접수되지 않았습니다.";
