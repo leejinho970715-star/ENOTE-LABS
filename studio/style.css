@@ -700,15 +700,15 @@ a:focus-visible {
   font-size: 15px;
   margin-top: 8px;
 }
-.steps li:first-child {
+:is(.steps:not(.cycling) li:first-child, .steps li.is-current) {
   background: linear-gradient(135deg, #26221f, #382a22);
   border-color: #49372c;
   color: #fff6ef;
 }
-.steps li:first-child > span {
+:is(.steps:not(.cycling) li:first-child, .steps li.is-current) > span {
   color: #ffb57f;
 }
-.steps li:first-child p {
+:is(.steps:not(.cycling) li:first-child, .steps li.is-current) p {
   color: #e5d2c5;
 }
 .pricing-grid {
