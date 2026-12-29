@@ -202,3 +202,50 @@ document.querySelector("#inquiry").addEventListener("submit", async (e) => {
       "자동 복사가 제한되었습니다. 작성한 내용을 선택해 복사한 뒤 이메일 또는 텔레그램에 직접 보내주세요.";
   }
 });
+
+for (const group of document.querySelectorAll(".steps, .pricing-grid")) {
+  const pricing = group.matches(".pricing-grid");
+  const cards = [...group.children];
+  if (cards.length < 2) continue;
+  let current = 0, hovered = null, focused = null, visible = false, timer;
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  function show(index) {
+    current = index;
+    cards.forEach((card, i) => {
+      const active = i === index;
+      card.classList.toggle(pricing ? "featured" : "is-current", active);
+      const button = card.querySelector(".btn");
+      if (pricing && button) {
+        button.classList.toggle("orange", active);
+        button.classList.toggle("white", !active);
+      }
+    });
+  }
+  function schedule() {
+    clearInterval(timer);
+    if (hovered !== null || focused !== null) show(hovered ?? focused);
+    else if (visible && !document.hidden && !motion.matches)
+      timer = setInterval(() => show((current + 1) % cards.length), 2000);
+  }
+  group.classList.add("cycling");
+  show(0);
+  cards.forEach((card, i) => {
+    card.addEventListener("pointerenter", e => {
+      if (e.pointerType === "touch") return;
+      hovered = i;
+      schedule();
+    });
+    card.addEventListener("pointerleave", () => {
+      hovered = null;
+      schedule();
+    });
+    card.addEventListener("focusin", () => { focused = i; schedule(); });
+    card.addEventListener("focusout", () => { focused = null; schedule(); });
+  });
+  motion.addEventListener("change", schedule);
+  document.addEventListener("visibilitychange", schedule);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(group);
+}
